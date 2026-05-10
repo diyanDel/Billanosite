@@ -1,0 +1,44 @@
+{% extends "layout/base.html" %}
+
+{% block 'title' %}
+Gender List
+{% endblock 'title' %}
+
+{% block 'content' %}
+
+{% include "include/Sidebar.html" %}
+{% include "include/ToastMessage.html" %}
+<div class="p-4 sm:ml-64 mt-16 md:mt-14 bg-[#e8e8d0] min-h-screen">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-[#3b4a2a]">Gender List</h1>
+    </div>
+    <div class="relative overflow-x-auto rounded-xl shadow-md">
+        <table class="w-full text-sm text-left">
+            <thead class="text-xs text-white bg-[#a89070]">
+                <tr>
+                    <th class="px-6 py-3 font-semibold">Gender Id</th>
+                    <th class="px-6 py-3 font-semibold">Gender</th>
+                    <th class="px-6 py-3 font-semibold">Action</th>
+                </tr>
+            </thead>
+            <tbody class="text-xs text-[#3b4a2a] bg-white">
+                {% for gender in genders %}
+                <tr class="hover:bg-[#f5f3ec] border-b border-[#e0d8c8]">
+                    <td class="px-6 py-3">{{ gender.gender_id }}</td>
+                    <td class="px-6 py-3">{{ gender.gender }}</td>
+                    <td class="px-6 py-3">
+                        <div class="inline-flex shadow-sm">
+                            <a href="/gender/edit/{{ gender.gender_id }}"
+                                class="bg-green-600 px-3 py-2 font-medium text-white rounded-l-sm hover:bg-green-700">Edit</a>
+                            <a href="/gender/delete/{{ gender.gender_id }}"
+                                class="bg-red-600 px-3 py-2 font-medium text-white rounded-r-sm hover:bg-red-700">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock 'content' %}
