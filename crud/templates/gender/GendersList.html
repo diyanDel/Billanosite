@@ -8,6 +8,28 @@ Gender List
 
 {% include "include/Sidebar.html" %}
 {% include "include/ToastMessage.html" %}
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-[#f5f0e8] border border-[#e0d8c8] rounded-xl p-6 w-full max-w-sm shadow-xl">
+        <h2 class="text-[#3b4a2a] text-lg font-semibold mb-2">Delete Gender</h2>
+        <p class="text-[#5a4a3a] text-sm mb-6">Are you sure you want to delete <span id="deleteGenderName" class="text-[#3b4a2a] font-bold"></span>? This action cannot be undone.</p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="closeDeleteModal()"
+                class="bg-[#d9cfc0] hover:bg-[#c9bfb0] text-[#5a4a3a] text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                Cancel
+            </button>
+            <form id="deleteGenderForm" action="" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div class="p-4 sm:ml-64 mt-16 md:mt-14 bg-[#e8e8d0] min-h-screen">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-[#3b4a2a]">Gender List</h1>
@@ -30,8 +52,9 @@ Gender List
                         <div class="inline-flex shadow-sm">
                             <a href="/gender/edit/{{ gender.gender_id }}"
                                 class="bg-green-600 px-3 py-2 font-medium text-white rounded-l-sm hover:bg-green-700">Edit</a>
-                            <a href="/gender/delete/{{ gender.gender_id }}"
-                                class="bg-red-600 px-3 py-2 font-medium text-white rounded-r-sm hover:bg-red-700">Delete</a>
+                            <button
+                                onclick="openDeleteModal('{{ gender.gender_id }}', '{{ gender.gender }}')"
+                                class="bg-red-600 px-3 py-2 font-medium text-white rounded-r-sm hover:bg-red-700">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -40,5 +63,25 @@ Gender List
         </table>
     </div>
 </div>
+
+<script>
+function openDeleteModal(genderId, genderName) {
+    document.getElementById('deleteGenderName').textContent = genderName;
+    document.getElementById('deleteGenderForm').action = '/gender/delete/' + genderId;
+    const modal = document.getElementById('deleteModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+});
+</script>
 
 {% endblock 'content' %}

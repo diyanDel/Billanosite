@@ -1,0 +1,120 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Barangay Officials{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div>
+                <h1 class="au-page-title">Barangay Officials</h1>
+                <p class="au-page-sub">Manage elected and appointed barangay officials.</p>
+            </div>
+            <a href="/officials/add" class="au-btn-add">+ Add Official</a>
+        </div>
+
+        <div class="au-card">
+            <div style="margin-bottom:14px;">
+                <input type="text" id="searchInput" class="au-search" placeholder="Search by name, position, status..."/>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Position</th>
+                            <th>Term Start</th>
+                            <th>Term End</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="officialsTableBody">
+                        <tr><td colspan="7" style="text-align:center;padding:24px;color:#7a8c5a;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;">
+                <button class="au-pg-btn" id="prevBtn" disabled>← Prev</button>
+                <span style="font-size:12px;font-weight:600;color:#5a6a3a;" id="pageInfo">Page 1</span>
+                <button class="au-pg-btn" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let searchQuery = '';
+
+    function statusBadge(status) {
+        return status === 'Active'
+            ? `<span class="badge badge-active">${status}</span>`
+            : `<span class="badge badge-inactive">${status}</span>`;
+    }
+
+    function fetchOfficials(page = 1) {
+        fetch(`/officials/list/api?page=${page}&search=${searchQuery}`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('officialsTableBody');
+                tbody.innerHTML = '';
+
+                if (data.officials.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#7a8c5a;">No officials found.</td></tr>`;
+                    return;
+                }
+
+                data.officials.forEach((o, index) => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${(page - 1) * 10 + index + 1}</td>
+                            <td style="font-weight:600;">${o.full_name}</td>
+                            <td>${o.position}</td>
+                            <td>${o.term_start}</td>
+                            <td>${o.term_end}</td>
+                            <td>${statusBadge(o.status)}</td>
+                            <td style="display:flex;gap:6px;">
+                                <a href="/officials/edit/${o.official_id}" class="btn-edit">Edit</a>
+                                <a href="/officials/delete/${o.official_id}" class="btn-del"
+                                   onclick="return confirm('Delete this official?')">Delete</a>
+                            </td>
+                        </tr>`;
+                });
+
+                currentPage = data.page;
+                document.getElementById('pageInfo').textContent = `Page ${currentPage}`;
+                document.getElementById('prevBtn').disabled = currentPage <= 1;
+                document.getElementById('nextBtn').disabled = !data.has_next;
+            });
+    }
+
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            searchQuery = this.value;
+            currentPage = 1;
+            fetchOfficials(1);
+        }, 400);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => fetchOfficials(currentPage - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => fetchOfficials(currentPage + 1));
+
+    fetchOfficials(1);
+</script>
+{% endblock %}

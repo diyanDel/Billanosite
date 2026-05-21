@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Profile | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+   
+</head>
+<body>
+<div class="bg"></div>
+<nav>
+    <span class="nav-title">🏛️ Brgy. Ameligan</span>
+    <div class="nav-right">
+        <span class="nav-user">{{ resident.full_name }}</span>
+        <a href="/resident/portal" class="btn-link">← Back to Portal</a>
+        <a href="/resident/logout" class="btn-link">Logout</a>
+    </div>
+</nav>
+<div class="content">
+    <div class="card">
+        <div class="avatar">{{ resident.full_name|first|upper }}</div>
+        <div class="card-title">My Profile</div>
+
+        <div class="field-row">
+            <span class="field-label">Full Name</span>
+            <span class="field-value">{{ resident.full_name }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Birth Date</span>
+            <span class="field-value">{{ resident.birth_date }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Gender</span>
+            <span class="field-value">{{ resident.gender.gender|default:"—" }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Civil Status</span>
+            <span class="field-value">{{ resident.civil_status }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Address</span>
+            <span class="field-value">{{ resident.address }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Purok</span>
+            <span class="field-value">{{ resident.purok }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Contact</span>
+            <span class="field-value">{{ resident.contact_number|default:"—" }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Occupation</span>
+            <span class="field-value">{{ resident.occupation|default:"—" }}</span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Voter Status</span>
+            <span class="field-value">
+                {% if resident.is_voter %}
+                    <span class="voter-yes">✓ Registered Voter</span>
+                {% else %}
+                    <span class="voter-no">Not Registered</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Username</span>
+            <span class="field-value">{{ resident.username|default:"—" }}</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

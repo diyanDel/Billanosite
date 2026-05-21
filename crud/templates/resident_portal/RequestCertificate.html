@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Request Certificate | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <div class="nav-title">🏘️ Brgy. Ameligan — Resident Portal</div>
+        <div class="nav-right">
+            <span class="nav-user">👤 {{ resident.full_name }}</span>
+            <a href="/resident/portal" class="btn-nav">← Back</a>
+            <a href="/resident/logout" class="btn-nav">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="page-title">Request Certificate</div>
+        <div class="page-sub">Select the certificate type and fill in your purpose.</div>
+
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+
+                <p class="sec-lbl">Select Certificate Type</p>
+
+                <div class="cert-cards">
+                    <div class="cert-card" onclick="selectCert('Barangay Clearance', this)">
+                        <div class="icon">📜</div>
+                        <div class="name">Barangay Clearance</div>
+                    </div>
+                    <div class="cert-card" onclick="selectCert('Certificate of Residency', this)">
+                        <div class="icon">📜</div>
+                        <div class="name">Certificate of Residency</div>
+                    </div>
+                    <div class="cert-card" onclick="selectCert('Indigency Certificate', this)">
+                        <div class="icon">📜</div>
+                        <div class="name">Indigency Certificate</div>
+                    </div>
+                </div>
+
+                <input type="hidden" name="certificate_type" id="certTypeInput"/>
+
+                <p class="sec-lbl">Purpose</p>
+                <div class="field">
+                    <label>Why do you need this certificate?</label>
+                    <textarea name="purpose" rows="4" required
+                        placeholder="e.g. For employment purposes, for school enrollment..."></textarea>
+                </div>
+
+                <div class="divider"></div>
+                <div class="foot">
+                    <a href="/resident/portal" class="btn-back">← Cancel</a>
+                    <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                        Submit Request →
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function selectCert(type, el) {
+            document.querySelectorAll('.cert-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('certTypeInput').value = type;
+            document.getElementById('submitBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>

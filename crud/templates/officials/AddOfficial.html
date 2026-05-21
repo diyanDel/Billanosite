@@ -1,0 +1,77 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Add Official{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+        <div style="margin-bottom:16px;">
+            <h1 class="au-page-title">Add Official</h1>
+            <p class="au-page-sub">Register a new barangay official.</p>
+        </div>
+
+        <div class="au-card">
+            <form method="POST">
+                {% csrf_token %}
+
+                <p class="au-sec-lbl">Official Information</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Resident</label>
+                        <select name="resident" required>
+                            <option value="">Select Resident</option>
+                            {% for r in residents %}
+                                <option value="{{ r.resident_id }}">{{ r.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Position</label>
+                        <select name="position" required>
+                            <option value="">Select Position</option>
+                            <option value="Barangay Captain">Barangay Captain</option>
+                            <option value="Barangay Kagawad">Barangay Kagawad</option>
+                            <option value="SK Chairman">SK Chairman</option>
+                            <option value="Barangay Secretary">Barangay Secretary</option>
+                            <option value="Barangay Treasurer">Barangay Treasurer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p class="au-sec-lbl">Term & Status</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Term Start</label>
+                        <input type="date" name="term_start" required/>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Term End</label>
+                        <input type="date" name="term_end" required/>
+                    </div>
+                </div>
+
+                <div class="au-field" style="margin-bottom:16px;">
+                    <label class="au-label">Status</label>
+                    <select name="status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="au-divider"></div>
+                <div class="au-foot">
+                    <a href="/officials/list" class="au-btn-back">← Back</a>
+                    <button type="submit" class="au-btn-save">Save Official</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

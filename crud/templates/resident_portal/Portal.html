@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Resident Portal | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <div class="nav-title">🏛️ Brgy. Ameligan — Resident Portal</div>
+        <div class="nav-right">
+            <span class="nav-user">👤 {{ resident.full_name }}</span>
+            <a href="/resident/logout" class="btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="welcome">Welcome back, {{ resident.full_name }}! 👋</div>
+        <div class="welcome-sub">Here's your information and the latest barangay announcements.</div>
+
+        <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;">
+    <a href="/resident/certificate/request"
+       style="padding:9px 18px;border-radius:10px;background:linear-gradient(135deg,#7a8c5a,#5a6a3a);
+       color:#fff;font-size:12px;font-weight:700;text-decoration:none;
+       box-shadow:0 4px 16px rgba(122,140,90,0.3);">
+       📄 Request Certificate
+    </a>
+    <a href="/resident/certificate/list"
+       style="padding:9px 18px;border-radius:10px;background:rgba(122,140,90,0.15);
+       color:#4a6a2a;font-size:12px;font-weight:700;text-decoration:none;
+       border:1px solid rgba(122,140,90,0.3);">
+       📋 My Requests
+    </a>
+    </div>
+
+        <div class="grid-2">
+            <!-- Profile Card -->
+            <div class="card">
+                <p class="card-title">👤 My Profile</p>
+                <div class="info-row">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value">{{ resident.full_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Birth Date</span>
+                    <span class="info-value">{{ resident.birth_date }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value">{{ resident.gender.gender }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Civil Status</span>
+                    <span class="info-value">{{ resident.civil_status }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address</span>
+                    <span class="info-value">{{ resident.address }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Purok</span>
+                    <span class="info-value">{{ resident.purok }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Contact</span>
+                    <span class="info-value">{{ resident.contact_number|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Occupation</span>
+                    <span class="info-value">{{ resident.occupation|default:"—" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Registered Voter</span>
+                    <span class="info-value">
+                        {% if resident.is_voter %}
+                            <span class="voter-yes">Yes ✅</span>
+                        {% else %}
+                            <span class="voter-no">No</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Announcements Card -->
+            <div class="card">
+                <p class="card-title">📢 Latest Announcements</p>
+                {% for a in announcements %}
+                <div class="ann-item">
+                    <div class="ann-title">{{ a.title }}</div>
+                    <div class="ann-meta">
+                        {% if a.category == 'General' %}<span class="badge badge-general">General</span>
+                        {% elif a.category == 'Health' %}<span class="badge badge-health">Health</span>
+                        {% elif a.category == 'Safety' %}<span class="badge badge-safety">Safety</span>
+                        {% elif a.category == 'Event' %}<span class="badge badge-event">Event</span>
+                        {% elif a.category == 'Emergency' %}<span class="badge badge-emergency">Emergency</span>
+                        {% endif %}
+                        &nbsp;{{ a.created_at|date:"M d, Y" }}
+                    </div>
+                </div>
+                {% empty %}
+                <p style="font-size:12px;color:#7a8c5a;">No announcements yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

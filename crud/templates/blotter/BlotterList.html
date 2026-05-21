@@ -1,0 +1,198 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Blotter Records{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<div class="p-4 sm:ml-64 mt-14">
+
+  <!-- HEADER -->
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-bold text-[#3b2f1e]">Blotter Records</h1>
+    <a href="/blotter/add"
+       class="bg-[#3b2f1e] text-white px-4 py-2 rounded-lg hover:bg-[#5c4a2a] transition">
+      + Add Blotter
+    </a>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="mb-4">
+    <input type="text" id="searchInput"
+      placeholder="Search by complainant, respondent, status..."
+      class="w-full md:w-1/3 px-4 py-2 border border-[#a89070] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3b2f1e]"/>
+  </div>
+
+  <!-- TABLE -->
+  <div class="overflow-x-auto rounded-lg shadow bg-[#f5f0e8]">
+    <table class="w-full text-sm text-left text-[#3b2f1e]">
+      <thead class="bg-[#3b2f1e] text-white uppercase text-xs">
+        <tr>
+          <th class="px-4 py-3">#</th>
+          <th class="px-4 py-3">Complainant</th>
+          <th class="px-4 py-3">Respondent</th>
+          <th class="px-4 py-3">Incident Details</th>
+          <th class="px-4 py-3">Date</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="blotterTableBody">
+        <tr>
+          <td colspan="7" class="text-center py-6 text-gray-400">Loading...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="flex justify-between items-center mt-4">
+    <button id="prevBtn"
+      class="px-4 py-2 bg-[#c8b89a] text-[#3b2f1e] rounded-lg hover:bg-[#a89070] disabled:opacity-40"
+      disabled>← Prev</button>
+
+    <span id="pageInfo" class="text-sm text-[#3b2f1e] font-semibold">Page 1</span>
+
+    <button id="nextBtn"
+      class="px-4 py-2 bg-[#c8b89a] text-[#3b2f1e] rounded-lg hover:bg-[#a89070] disabled:opacity-40">
+      Next →
+    </button>
+  </div>
+
+</div>
+
+<!-- DELETE MODAL -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-[#f5f0e8] border border-[#e0d8c8] rounded-xl p-6 w-full max-w-sm shadow-xl">
+
+        <h2 class="text-[#3b4a2a] text-lg font-semibold mb-2">
+            Delete Blotter Record
+        </h2>
+
+        <p class="text-[#5a4a3a] text-sm mb-6">
+            Are you sure you want to delete
+            <span id="deleteItemName" class="text-[#3b4a2a] font-bold"></span>?
+            This action cannot be undone.
+        </p>
+
+        <div class="flex gap-3 justify-end">
+
+            <button onclick="closeDeleteModal()"
+                class="bg-[#d9cfc0] hover:bg-[#c9bfb0] text-[#5a4a3a] text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                Cancel
+            </button>
+
+            <form id="deleteForm" action="" method="post">
+                {% csrf_token %}
+                <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                    Delete
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+  let currentPage = 1;
+  let searchQuery = '';
+
+  function statusBadge(status) {
+    if (status === 'Open')
+      return `<span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs">${status}</span>`;
+    if (status === 'Under Investigation')
+      return `<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs">${status}</span>`;
+    return `<span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${status}</span>`;
+  }
+
+  function fetchBlotters(page = 1) {
+    fetch(`/blotter/list/api?page=${page}&search=${searchQuery}`)
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById('blotterTableBody');
+        tbody.innerHTML = '';
+
+        if (data.blotters.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center py-6 text-gray-400">
+                No blotter records found.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        data.blotters.forEach((b, index) => {
+
+          const safeName = String(b.complainant).replace(/'/g, "\\'");
+
+          tbody.innerHTML += `
+            <tr class="border-b border-[#e8dcc8] hover:bg-[#faf6ef] transition">
+              <td class="px-4 py-3">${(page - 1) * 10 + index + 1}</td>
+              <td class="px-4 py-3 font-medium">${b.complainant}</td>
+              <td class="px-4 py-3">${b.respondent}</td>
+              <td class="px-4 py-3 max-w-xs truncate">${b.incident_details}</td>
+              <td class="px-4 py-3">${b.incident_date}</td>
+              <td class="px-4 py-3">${statusBadge(b.status)}</td>
+
+              <td class="px-4 py-3 flex gap-2">
+                <a href="/blotter/edit/${b.blotter_id}"
+                   class="bg-green-600 px-3 py-2 font-medium text-white rounded-l-sm hover:bg-green-700">Edit</a>
+                </a>
+
+                <button
+                  onclick="openDeleteModal('${b.blotter_id}', '${safeName}', '/blotter/delete/${b.blotter_id}')"
+                  class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-800 text-xs">
+                  Delete
+                </button>
+              </td>
+            </tr>`;
+        });
+
+        currentPage = data.page;
+
+        document.getElementById('pageInfo').textContent = `Page ${currentPage}`;
+        document.getElementById('prevBtn').disabled = currentPage <= 1;
+        document.getElementById('nextBtn').disabled = !data.has_next;
+      });
+  }
+
+  /* SEARCH */
+  let searchTimer;
+  document.getElementById('searchInput').addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchQuery = this.value;
+      currentPage = 1;
+      fetchBlotters(1);
+    }, 400);
+  });
+
+  /* PAGINATION */
+  document.getElementById('prevBtn').addEventListener('click', () => fetchBlotters(currentPage - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => fetchBlotters(currentPage + 1));
+
+  fetchBlotters(1);
+
+  /* MODAL */
+  function openDeleteModal(id, name, url) {
+    document.getElementById('deleteItemName').textContent = name;
+    document.getElementById('deleteForm').action = url;
+
+    const modal = document.getElementById('deleteModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script>
+
+{% endblock %}

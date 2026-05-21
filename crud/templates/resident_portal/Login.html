@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Resident Login | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+   
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-bg"></div>
+
+    <div class="card">
+        <div class="logo">
+            <img src="/media/Ameligan Logo.jpg" alt="Brgy. Ameligan Logo" 
+                class="logo-img">
+            <div class="logo-title">Resident Portal</div>
+            <div class="logo-sub">Brgy. Ameligan — Login to your account</div>
+        </div>
+
+        <div class="divider"></div>
+
+        {% if registered %}
+        <div class="success-box">✅ Registered successfully! You can now login.</div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Enter username" required autofocus/>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="password-wrapper">
+                    <input type="password" name="password" id="passwordInput"
+                        placeholder="Enter password" required/>
+                    <button type="button" class="toggle-pw" id="togglePassword">👁️</button>
+                </div>
+            </div>
+            <button type="submit" class="btn-login">Login →</button>
+        </form>
+
+        <div class="register-link">
+            Don't have an account? <a href="/resident/register">Register here</a>
+        </div>
+        <div class="admin-link">
+            Are you an admin? <a href="/login">Admin Login</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            if (input.type === 'password') {
+                input.type = 'text';
+                this.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                this.textContent = '👁️';
+            }
+        });
+    </script>
+</body>
+</html>

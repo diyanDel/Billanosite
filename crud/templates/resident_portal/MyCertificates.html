@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Certificates | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <div class="nav-title">🏘️ Brgy. Ameligan — Resident Portal</div>
+        <div class="nav-right">
+            <span class="nav-user">👤 {{ resident.full_name }}</span>
+            <a href="/resident/portal" class="btn-nav">← Back</a>
+            <a href="/resident/certificate/request" class="btn-request">+ New Request</a>
+            <a href="/resident/logout" class="btn-nav">Logout</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="page-title">📄 My Certificate Requests</div>
+        <div class="page-sub">Track the status of your certificate requests below.</div>
+
+        {% if certificates %}
+            {% for c in certificates %}
+            <div class="cert-item">
+                <div class="cert-header">
+                    <span class="cert-type">
+                        {% if c.certificate_type == 'Barangay Clearance' %}📋
+                        {% elif c.certificate_type == 'Certificate of Residency' %}🏠
+                        {% else %}💰{% endif %}
+                        {{ c.certificate_type }}
+                    </span>
+                    <span class="badge
+                        {% if c.status == 'Pending' %}badge-pending
+                        {% elif c.status == 'Approved' %}badge-approved
+                        {% else %}badge-rejected{% endif %}">
+                        {{ c.status }}
+                    </span>
+                </div>
+                <div class="cert-purpose">📝 Purpose: {{ c.purpose }}</div>
+                <div class="cert-meta">📅 Requested: {{ c.created_at|date:"M d, Y" }}</div>
+                {% if c.remarks %}
+                <div class="cert-remarks">💬 Remarks: {{ c.remarks }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <div style="font-size:40px;margin-bottom:12px;">📄</div>
+                <div>No certificate requests yet.</div>
+                <a href="/resident/certificate/request"
+                   style="display:inline-block;margin-top:12px;padding:8px 20px;border-radius:9px;
+                   background:linear-gradient(135deg,#7a8c5a,#5a6a3a);color:#fff;
+                   font-size:12px;font-weight:700;text-decoration:none;">
+                   Request Now →
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

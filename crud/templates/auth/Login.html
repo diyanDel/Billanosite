@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login | Brgy. Ameligan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8e8d0;
+        }
+        .bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 55% 80% at 15% 50%, rgba(122,140,90,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 40% 60% at 85% 20%, rgba(90,120,70,0.13) 0%, transparent 50%),
+                #e8e8d0;
+        }
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(122,140,90,0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(122,140,90,0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .card {
+            position: relative; z-index: 5;
+            background: rgba(240,242,220,0.90);
+            border: 1px solid rgba(122,140,90,0.25);
+            border-radius: 20px;
+            backdrop-filter: blur(14px);
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 40px rgba(90,110,60,0.15), inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+        .logo { text-align: center; margin-bottom: 28px; }
+        .logo-icon { font-size: 48px; display: block; margin-bottom: 8px; }
+        .logo-title { font-size: 18px; font-weight: 700; color: #3b4a2a; }
+        .logo-sub { font-size: 11px; color: #6b7a4a; margin-top: 3px; }
+        .divider { height: 1px; background: rgba(122,140,90,0.2); margin: 0 0 24px; }
+        .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+        label { font-size: 11px; font-weight: 600; color: #5a6a3a; }
+        input {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(122,140,90,0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #3b4a2a;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none;
+            transition: all .2s;
+            width: 100%;
+        }
+        input:focus {
+            border-color: rgba(122,140,90,0.6);
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 0 0 3px rgba(122,140,90,0.12);
+        }
+        input::placeholder { color: #a0a880; }
+        .password-wrapper { position: relative; }
+        .password-wrapper input { padding-right: 42px; }
+        .toggle-pw {
+            position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            font-size: 16px; color: #7a8c5a; padding: 0; line-height: 1;
+        }
+        .error-box {
+            background: rgba(180,60,60,0.08);
+            border: 1px solid rgba(180,60,60,0.2);
+            border-radius: 8px; padding: 10px 14px;
+            font-size: 12px; color: #a04040;
+            margin-bottom: 14px; text-align: center;
+        }
+        .btn-login {
+            width: 100%; padding: 11px; border-radius: 10px;
+            background: linear-gradient(135deg, #7a8c5a, #5a6a3a);
+            border: none; color: #fff; font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 4px 16px rgba(122,140,90,0.35);
+            transition: all .2s; margin-top: 6px;
+        }
+        .btn-login:hover {
+            background: linear-gradient(135deg, #8a9c6a, #6a7a4a);
+            box-shadow: 0 6px 20px rgba(122,140,90,0.45);
+            transform: translateY(-1px);
+        }
+        .resident-link {
+            text-align: center;
+            margin-top: 16px;
+        }
+        .resident-link p {
+            font-size: 12px;
+            color: #6b7a4a;
+            margin-bottom: 8px;
+        }
+        .resident-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 10px;
+            background: rgba(122,140,90,0.12);
+            border: 1px solid rgba(122,140,90,0.3);
+            color: #4a6a2a;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+        .resident-link a:hover {
+            background: rgba(122,140,90,0.22);
+            border-color: rgba(122,140,90,0.5);
+        }
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .toast {
+            background: rgba(240,242,220,0.97);
+            border: 1px solid rgba(122,140,90,0.3);
+            border-radius: 12px; padding: 12px 18px;
+            font-size: 12px; font-weight: 600; color: #3b4a2a;
+            box-shadow: 0 4px 20px rgba(90,110,60,0.2);
+            display: flex; align-items: center; gap: 8px;
+            animation: slideIn .3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to   { transform: translateX(0);     opacity: 1; }
+        }
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #5a6a3a;
+            padding: 4px;
+            background: white;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(90,110,60,0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="grid-bg"></div>
+
+    <!-- TOAST MESSAGES -->
+    {% if messages %}
+    <div class="toast-container">
+        {% for message in messages %}
+        <div class="toast">✅ {{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="logo">
+            <img src="/media/Ameligan Logo.jpg" alt="Brgy. Ameligan Logo" 
+                class="logo-img">
+            <div class="logo-title">Brgy. Ameligan</div>
+            <div class="logo-sub">Barangay Management Information System</div>
+        </div>
+
+        <div class="divider"></div>
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username"
+                    placeholder="Enter username" required autofocus/>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <div class="password-wrapper">
+                    <input type="password" name="password"
+                        id="passwordInput"
+                        placeholder="Enter password" required/>
+                    <button type="button" class="toggle-pw" id="togglePassword">👁️</button>
+                </div>
+            </div>
+            <button type="submit" class="btn-login">Login →</button>
+        </form>
+
+        <!-- RESIDENT PORTAL LINK -->
+        <div class="resident-link">
+            <p>Are you a resident?</p>
+            <a href="/resident/login">🏘️ Go to Resident Portal</a>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            if (input.type === 'password') {
+                input.type = 'text';
+                this.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                this.textContent = '👁️';
+            }
+        });
+
+        setTimeout(() => {
+            const toasts = document.querySelectorAll('.toast');
+            toasts.forEach(t => t.style.display = 'none');
+        }, 3000);
+    </script>
+
+</body>
+</html>

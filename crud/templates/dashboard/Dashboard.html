@@ -1,0 +1,228 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Dashboard{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif !important; background: #e8e8d0 !important; }
+    .au-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background: radial-gradient(ellipse 55% 80% at 15% 50%, rgba(122,140,90,0.18) 0%, transparent 55%),
+                    radial-gradient(ellipse 40% 60% at 85% 20%, rgba(90,120,70,0.13) 0%, transparent 50%), #e8e8d0; }
+    .au-grid-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image: linear-gradient(rgba(122,140,90,0.08) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(122,140,90,0.08) 1px, transparent 1px);
+        background-size: 32px 32px; }
+    .stat-card { background: rgba(240,242,220,0.85); border: 1px solid rgba(122,140,90,0.25);
+        border-radius: 16px; backdrop-filter: blur(14px); padding: 18px 20px;
+        box-shadow: 0 6px 32px rgba(90,110,60,0.12), inset 0 1px 0 rgba(255,255,255,0.5);
+        display: flex; align-items: center; gap: 16px; }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .stat-num  { font-size: 28px; font-weight: 700; color: #3b4a2a; line-height: 1; }
+    .stat-lbl  { font-size: 11px; color: #6b7a4a; font-weight: 600; margin-top: 3px; }
+    .au-card { background: rgba(240,242,220,0.85); border: 1px solid rgba(122,140,90,0.25);
+        border-radius: 16px; backdrop-filter: blur(14px); padding: 20px 22px;
+        box-shadow: 0 6px 32px rgba(90,110,60,0.12), inset 0 1px 0 rgba(255,255,255,0.5); }
+    .au-card-title { font-size: 13px; font-weight: 700; color: #3b4a2a; margin: 0 0 14px; }
+    .au-page-title { font-size: 20px; font-weight: 700; color: #3b4a2a; margin: 0 0 3px; }
+    .au-page-sub   { font-size: 12px; color: #6b7a4a; margin: 0 0 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: linear-gradient(135deg, #7a8c5a, #5a6a3a); color: #fff; }
+    thead th { padding: 8px 12px; font-weight: 600; }
+    tbody tr { border-bottom: 1px solid rgba(122,140,90,0.12); }
+    tbody tr:hover { background: rgba(122,140,90,0.06); }
+    tbody td { padding: 8px 12px; color: #3b4a2a; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 600; }
+    .badge-open  { background: rgba(180,60,60,0.12); color: #a04040; }
+    .badge-under { background: rgba(180,140,60,0.15); color: #7a6a2a; }
+    .badge-resolved { background: rgba(122,140,90,0.15); color: #4a6a2a; }
+    .badge-general   { background: rgba(122,140,90,0.15); color: #4a6a2a; }
+    .badge-health    { background: rgba(60,140,180,0.12); color: #2a6a8a; }
+    .badge-safety    { background: rgba(180,140,60,0.15); color: #7a6a2a; }
+    .badge-event     { background: rgba(140,60,180,0.12); color: #6a2a8a; }
+    .badge-emergency { background: rgba(180,60,60,0.12); color: #a04040; }
+    .grid-6 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    @media (max-width: 900px) { .grid-6 { grid-template-columns: repeat(2,1fr); } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .grid-6 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+
+        <h1 class="au-page-title">Dashboard</h1>
+        <p class="au-page-sub">Welcome to the Barangay Management System</p>
+
+        <!-- STAT CARDS -->
+        <div class="grid-6" id="statCards">
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(122,140,90,0.15);">👥</div><div><div class="stat-num" id="s-residents">—</div><div class="stat-lbl">Total Residents</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(60,140,180,0.12);">🏛️</div><div><div class="stat-num" id="s-officials">—</div><div class="stat-lbl">Total Officials</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(180,60,60,0.12);">📋</div><div><div class="stat-num" id="s-blotters">—</div><div class="stat-lbl">Total Blotters</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(180,140,60,0.15);">⚠️</div><div><div class="stat-num" id="s-open">—</div><div class="stat-lbl">Open Cases</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(140,60,180,0.12);">📄</div><div><div class="stat-num" id="s-certificates">—</div><div class="stat-lbl">Certificate Requests</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(180,140,60,0.15);">⏳</div><div><div class="stat-num" id="s-pending">—</div><div class="stat-lbl">Pending Certificates</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(140,60,180,0.12);">📢</div><div><div class="stat-num" id="s-announcements">—</div><div class="stat-lbl">Announcements</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:rgba(60,180,120,0.12);">🗳️</div><div><div class="stat-num" id="s-voters">—</div><div class="stat-lbl">Registered Voters</div></div></div>
+        </div>
+
+        <!-- GENDER + CIVIL STATUS -->
+        <div class="grid-2">
+            <div class="au-card">
+                <p class="au-card-title">👤 Gender Distribution</p>
+                <canvas id="genderChart" height="180"></canvas>
+            </div>
+            <div class="au-card">
+                <p class="au-card-title">💍 Civil Status</p>
+                <canvas id="civilChart" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- RECENT TABLES -->
+        <div class="grid-2">
+            <!-- Recent Blotters -->
+            <div class="au-card">
+                <p class="au-card-title">📋 Recent Blotter Records</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Complainant</th>
+                            <th>Respondent</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBlotters">
+                        <tr><td colspan="3" style="text-align:center;padding:16px;color:#7a8c5a;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Recent Announcements -->
+            <div class="au-card">
+                <p class="au-card-title">📢 Recent Announcements</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Posted By</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentAnnouncements">
+                        <tr><td colspan="3" style="text-align:center;padding:16px;color:#7a8c5a;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function blotterBadge(status) {
+        if (status === 'Open') return `<span class="badge badge-open">${status}</span>`;
+        if (status === 'Under Investigation') return `<span class="badge badge-under">${status}</span>`;
+        return `<span class="badge badge-resolved">${status}</span>`;
+    }
+
+    function categoryBadge(cat) {
+        const map = {
+            'General':'badge-general','Health':'badge-health',
+            'Safety':'badge-safety','Event':'badge-event','Emergency':'badge-emergency'
+        };
+        return `<span class="badge ${map[cat]||'badge-general'}">${cat}</span>`;
+    }
+
+    fetch('/dashboard/api')
+        .then(res => res.json())
+        .then(data => {
+            // Stat cards
+            document.getElementById('s-residents').textContent     = data.total_residents;
+            document.getElementById('s-officials').textContent     = data.total_officials;
+            document.getElementById('s-blotters').textContent      = data.total_blotters;
+            document.getElementById('s-open').textContent          = data.open_blotters;
+            document.getElementById('s-announcements').textContent = data.total_announcements;
+            document.getElementById('s-certificates').textContent = data.total_certificates;
+            document.getElementById('s-pending').textContent      = data.pending_certificates;
+            document.getElementById('s-voters').textContent        = data.registered_voters;
+
+            // Gender chart
+            new Chart(document.getElementById('genderChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{
+                        data: [data.male_count, data.female_count],
+                        backgroundColor: ['rgba(122,140,90,0.7)', 'rgba(180,140,60,0.7)'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: { plugins: { legend: { position: 'bottom' } }, cutout: '65%' }
+            });
+
+            // Civil status chart
+            const civilLabels = data.civil_status_data.map(c => c.civil_status);
+            const civilCounts = data.civil_status_data.map(c => c.count);
+            new Chart(document.getElementById('civilChart'), {
+                type: 'bar',
+                data: {
+                    labels: civilLabels,
+                    datasets: [{
+                        label: 'Residents',
+                        data: civilCounts,
+                        backgroundColor: 'rgba(122,140,90,0.6)',
+                        borderRadius: 6,
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(122,140,90,0.1)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Recent blotters
+            const rb = document.getElementById('recentBlotters');
+            rb.innerHTML = '';
+            if (data.recent_blotters.length === 0) {
+                rb.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:16px;color:#7a8c5a;">No records yet.</td></tr>`;
+            } else {
+                data.recent_blotters.forEach(b => {
+                    rb.innerHTML += `<tr>
+                        <td>${b.complainant__full_name || '—'}</td>
+                        <td>${b.respondent__full_name || '—'}</td>
+                        <td>${blotterBadge(b.status)}</td>
+                    </tr>`;
+                });
+            }
+
+            // Recent announcements
+            const ra = document.getElementById('recentAnnouncements');
+            ra.innerHTML = '';
+            if (data.recent_announcements.length === 0) {
+                ra.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:16px;color:#7a8c5a;">No announcements yet.</td></tr>`;
+            } else {
+                data.recent_announcements.forEach(a => {
+                    ra.innerHTML += `<tr>
+                        <td style="font-weight:600;">${a.title}</td>
+                        <td>${categoryBadge(a.category)}</td>
+                        <td>${a.posted_by__full_name || '—'}</td>
+                    </tr>`;
+                });
+            }
+        });
+</script>
+
+{% endblock %}

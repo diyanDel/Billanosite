@@ -1,0 +1,127 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Edit Blotter{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif !important; background: #e8e8d0 !important; }
+    .au-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background: radial-gradient(ellipse 55% 80% at 15% 50%, rgba(122,140,90,0.18) 0%, transparent 55%),
+                    radial-gradient(ellipse 40% 60% at 85% 20%, rgba(90,120,70,0.13) 0%, transparent 50%), #e8e8d0; }
+    .au-grid-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image: linear-gradient(rgba(122,140,90,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(122,140,90,0.08) 1px, transparent 1px);
+        background-size: 32px 32px; }
+    .au-card { background: rgba(240,242,220,0.85); border: 1px solid rgba(122,140,90,0.25); border-radius: 16px;
+        backdrop-filter: blur(14px); padding: 20px 22px;
+        box-shadow: 0 6px 32px rgba(90,110,60,0.12), inset 0 1px 0 rgba(255,255,255,0.5); }
+    .au-page-title { font-size: 20px; font-weight: 700; color: #3b4a2a; margin: 0 0 3px; }
+    .au-page-sub   { font-size: 12px; color: #6b7a4a; margin: 0; }
+    .au-sec-lbl { font-size: 9px; font-weight: 700; color: #7a8c5a; letter-spacing: 1.2px;
+        text-transform: uppercase; display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+    .au-sec-lbl::after { content: ''; flex: 1; height: 1px; background: rgba(122,140,90,0.2); }
+    .au-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .au-field { display: flex; flex-direction: column; gap: 5px; }
+    .au-label { font-size: 11px; font-weight: 600; color: #5a6a3a; display: flex; align-items: center; gap: 5px; }
+    .au-card input, .au-card select, .au-card textarea {
+        width: 100% !important; background: rgba(255,255,255,0.7) !important;
+        border: 1px solid rgba(122,140,90,0.3) !important; border-radius: 9px !important;
+        padding: 8px 12px !important; font-size: 12px !important; color: #3b4a2a !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important; outline: none !important; }
+    .au-card input:focus, .au-card select:focus, .au-card textarea:focus {
+        border-color: rgba(122,140,90,0.6) !important; background: rgba(255,255,255,0.95) !important;
+        box-shadow: 0 0 0 3px rgba(122,140,90,0.12) !important; }
+    .au-divider { height: 1px; background: rgba(122,140,90,0.15); margin: 6px 0 14px; }
+    .au-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .au-btn-back { padding: 8px 16px !important; border-radius: 8px !important;
+        background: transparent !important; border: 1px solid rgba(122,140,90,0.35) !important;
+        color: #5a6a3a !important; font-size: 12px !important; font-weight: 600 !important;
+        cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .au-btn-back:hover { background: rgba(122,140,90,0.1) !important; }
+    .au-btn-save { padding: 8px 20px !important; border-radius: 8px !important;
+        background: linear-gradient(135deg, #7a8c5a, #5a6a3a) !important;
+        border: none !important; color: #fff !important; font-size: 12px !important;
+        font-weight: 700 !important; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        box-shadow: 0 4px 16px rgba(122,140,90,0.35) !important; }
+    @media (max-width: 640px) { .au-g2 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+
+        <div style="margin-bottom:16px;">
+            <h1 class="au-page-title">Edit Blotter Record</h1>
+            <p class="au-page-sub">Update the blotter details below.</p>
+        </div>
+
+        <div class="au-card">
+            <form method="POST">
+                {% csrf_token %}
+
+                <p class="au-sec-lbl">Parties Involved</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Complainant</label>
+                        <select name="complainant" required>
+                            <option value="">Select Complainant</option>
+                            {% for r in residents %}
+                                <option value="{{ r.resident_id }}"
+                                    {% if r.resident_id == blotter.complainant.resident_id %}selected{% endif %}>
+                                    {{ r.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Respondent</label>
+                        <select name="respondent" required>
+                            <option value="">Select Respondent</option>
+                            {% for r in residents %}
+                                <option value="{{ r.resident_id }}"
+                                    {% if r.resident_id == blotter.respondent.resident_id %}selected{% endif %}>
+                                    {{ r.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <p class="au-sec-lbl">Incident Details</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Incident Date</label>
+                        <input type="date" name="incident_date" required
+                            value="{{ blotter.incident_date|date:'Y-m-d' }}"/>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Status</label>
+                        <select name="status" required>
+                            <option value="Open"                {% if blotter.status == 'Open' %}selected{% endif %}>Open</option>
+                            <option value="Under Investigation" {% if blotter.status == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+                            <option value="Resolved"            {% if blotter.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="au-field" style="margin-bottom:16px;">
+                    <label class="au-label">Incident Description</label>
+                    <textarea name="incident_details" rows="4" required>{{ blotter.incident_details }}</textarea>
+                </div>
+
+                <div class="au-divider"></div>
+                <div class="au-foot">
+                    <a href="/blotter/list" class="au-btn-back">← Back</a>
+                    <button type="submit" class="au-btn-save">Update Blotter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

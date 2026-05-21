@@ -1,0 +1,82 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Edit Official{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+        <div style="margin-bottom:16px;">
+            <h1 class="au-page-title">Edit Official</h1>
+            <p class="au-page-sub">Update the official's information below.</p>
+        </div>
+
+        <div class="au-card">
+            <form method="POST">
+                {% csrf_token %}
+
+                <p class="au-sec-lbl">Official Information</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Resident</label>
+                        <select name="resident" required>
+                            <option value="">Select Resident</option>
+                            {% for r in residents %}
+                                <option value="{{ r.resident_id }}"
+                                    {% if r.resident_id == official.resident.resident_id %}selected{% endif %}>
+                                    {{ r.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Position</label>
+                        <select name="position" required>
+                            <option value="">Select Position</option>
+                            <option value="Barangay Captain"   {% if official.position == 'Barangay Captain'   %}selected{% endif %}>Barangay Captain</option>
+                            <option value="Barangay Kagawad"   {% if official.position == 'Barangay Kagawad'   %}selected{% endif %}>Barangay Kagawad</option>
+                            <option value="SK Chairman"        {% if official.position == 'SK Chairman'        %}selected{% endif %}>SK Chairman</option>
+                            <option value="Barangay Secretary" {% if official.position == 'Barangay Secretary' %}selected{% endif %}>Barangay Secretary</option>
+                            <option value="Barangay Treasurer" {% if official.position == 'Barangay Treasurer' %}selected{% endif %}>Barangay Treasurer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p class="au-sec-lbl">Term & Status</p>
+                <div class="au-g2">
+                    <div class="au-field">
+                        <label class="au-label">Term Start</label>
+                        <input type="date" name="term_start" required
+                            value="{{ official.term_start|date:'Y-m-d' }}"/>
+                    </div>
+                    <div class="au-field">
+                        <label class="au-label">Term End</label>
+                        <input type="date" name="term_end" required
+                            value="{{ official.term_end|date:'Y-m-d' }}"/>
+                    </div>
+                </div>
+
+                <div class="au-field" style="margin-bottom:16px;">
+                    <label class="au-label">Status</label>
+                    <select name="status" required>
+                        <option value="Active"   {% if official.status == 'Active'   %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if official.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="au-divider"></div>
+                <div class="au-foot">
+                    <a href="/officials/list" class="au-btn-back">← Back</a>
+                    <button type="submit" class="au-btn-save">Update Official</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

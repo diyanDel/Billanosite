@@ -5,10 +5,8 @@
 
     <div class="flex items-center justify-between">
 
-      <!-- LEFT -->
+      <!-- LEFT SIDE -->
       <div class="flex items-center justify-start">
-
-        <!-- MOBILE BUTTON -->
         <button
           data-drawer-target="top-bar-sidebar"
           data-drawer-toggle="top-bar-sidebar"
@@ -21,43 +19,55 @@
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10"/>
           </svg>
         </button>
-
-        <!-- LOGO -->
-        <a href="#" class="flex items-center ms-2 md:me-24">
-          <span class="self-center text-2xl font-bold whitespace-nowrap text-[#3b2f1e]">
-            Baroto Race
+        <a href="/dashboard" class="flex items-center ms-2 md:me-24">
+          <span class="self-center text-xl font-bold whitespace-nowrap text-[#3b2f1e]
+            bg-[#e8dcc8] border border-[#a89070]
+            px-4 py-2 rounded-xl shadow-sm
+            hover:bg-[#d4c4a8] hover:border-[#8a7060] hover:shadow-md
+            transition-all duration-200 cursor-pointer select-none">
+            🏛️ Brgy. Ameligan
           </span>
         </a>
-
       </div>
 
-      <!-- RIGHT -->
-      <div class="flex items-center">
-        <button type="button" class="flex text-sm rounded-full focus:ring-4 focus:ring-[#a89070]">
-          <img
-            class="w-10 h-10 rounded-full ring-2 ring-[#a89070]"
-            src="https://tse4.mm.bing.net/th/id/OIP.eavi-2srUtHjgnJHUC1MfAHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
-            alt="user photo"
-          >
-        </button>
+      <!-- RIGHT SIDE -->
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden md:block">
+          <p class="text-xs font-bold text-[#3b2f1e]">{{ request.session.admin_name }}</p>
+          <p class="text-xs text-[#7a6247]">Administrator</p>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-[#3b2f1e] flex items-center justify-center ring-2 ring-[#a89070]">
+          <span class="text-white font-bold text-sm">
+            {% if request.session.admin_name %}
+              {{ request.session.admin_name|first|upper }}
+            {% else %}
+              A
+            {% endif %}
+          </span>
+        </div>
+        <a href="/logout"
+           class="text-xs font-bold text-[#3b2f1e] bg-[#e8dcc8] border border-[#a89070] px-3 py-2 rounded-lg hover:bg-[#d4c4a8] transition">
+          Logout
+        </a>
       </div>
 
     </div>
-
   </div>
-
 </nav>
 
-<!-- SIDEBAR -->
 <aside
   id="top-bar-sidebar"
   class="fixed top-0 left-0 z-40 w-64 h-screen pt-16 transition-transform -translate-x-full bg-[#e8dcc8] border-r border-[#a89070] sm:translate-x-0"
   aria-label="Sidebar"
 >
-
   <div class="h-full px-3 py-4 overflow-y-auto bg-[#e8dcc8]">
-
     <ul class="space-y-2 font-semibold text-[#3b2f1e] mt-4">
+
+      <li>
+        <a href="/dashboard" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Dashboard</span>
+        </a>
+      </li>
 
       <li>
         <a href="/gender/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
@@ -72,19 +82,59 @@
       </li>
 
       <li>
-        <a href="/user/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
-          <span class="ms-3">User List</span>
+        <a href="/resident/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Resident List</span>
         </a>
       </li>
 
       <li>
-        <a href="/user/add" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
-          <span class="ms-3">Add User</span>
+        <a href="/resident/add" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Add Resident</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/blotter/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Blotter Records</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/blotter/add" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Add Blotter</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/officials/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Officials</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/officials/add" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Add Official</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/announcements/list" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Announcements</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/announcements/add" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Add Announcement</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="/admin/certificates" class="flex items-center p-2 rounded-lg hover:bg-[#c8b89a] transition-colors">
+          <span class="ms-3">Certificate Requests</span>
         </a>
       </li>
 
     </ul>
-
   </div>
-
 </aside>

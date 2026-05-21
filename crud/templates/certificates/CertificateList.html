@@ -1,0 +1,270 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block 'title' %}Certificate Requests{% endblock %}
+
+{% block 'content' %}
+{% include 'include/sidebar.html' %}
+{% include 'include/ToastMessage.html' %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif !important; background: #e8e8d0 !important; }
+    .au-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background: radial-gradient(ellipse 55% 80% at 15% 50%, rgba(122,140,90,0.18) 0%, transparent 55%),
+                    radial-gradient(ellipse 40% 60% at 85% 20%, rgba(90,120,70,0.13) 0%, transparent 50%), #e8e8d0; }
+    .au-grid-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image: linear-gradient(rgba(122,140,90,0.08) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(122,140,90,0.08) 1px, transparent 1px);
+        background-size: 32px 32px; }
+    .au-card { background: rgba(240,242,220,0.85); border: 1px solid rgba(122,140,90,0.25);
+        border-radius: 16px; backdrop-filter: blur(14px); padding: 20px 22px;
+        box-shadow: 0 6px 32px rgba(90,110,60,0.12), inset 0 1px 0 rgba(255,255,255,0.5); }
+    .au-page-title { font-size: 20px; font-weight: 700; color: #3b4a2a; margin: 0 0 3px; }
+    .au-page-sub   { font-size: 12px; color: #6b7a4a; margin: 0 0 16px; }
+    .au-search { width: 100%; max-width: 220px; background: rgba(255,255,255,0.7);
+        border: 1px solid rgba(122,140,90,0.3); border-radius: 9px;
+        padding: 8px 12px; font-size: 12px; color: #3b4a2a; outline: none; }
+    .au-filter { background: rgba(255,255,255,0.7); border: 1px solid rgba(122,140,90,0.3);
+        border-radius: 9px; padding: 8px 12px; font-size: 12px; color: #3b4a2a; outline: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: linear-gradient(135deg, #7a8c5a, #5a6a3a); color: #fff; }
+    thead th { padding: 10px 14px; font-weight: 600; }
+    tbody tr { border-bottom: 1px solid rgba(122,140,90,0.15); transition: background .15s; }
+    tbody tr:hover { background: rgba(122,140,90,0.07); }
+    tbody td { padding: 10px 14px; color: #3b4a2a; }
+    .badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .badge-pending  { background: rgba(180,140,60,0.15); color: #7a6a2a; }
+    .badge-approved { background: rgba(122,140,90,0.15); color: #4a6a2a; }
+    .badge-rejected { background: rgba(180,60,60,0.12); color: #a04040; }
+    .btn-approve { padding: 5px 12px; border-radius: 7px; font-size: 11px; font-weight: 600;
+        background: rgba(122,140,90,0.15); color: #4a6a2a; border: none; cursor: pointer;
+        text-decoration: none; transition: background .15s; }
+    .btn-approve:hover { background: rgba(122,140,90,0.3); }
+    .btn-reject { padding: 5px 12px; border-radius: 7px; font-size: 11px; font-weight: 600;
+        background: rgba(180,60,60,0.10); color: #a04040; border: none; cursor: pointer;
+        text-decoration: none; transition: background .15s; }
+    .btn-reject:hover { background: rgba(180,60,60,0.2); }
+    .au-pg-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+        background: rgba(122,140,90,0.15); color: #4a6a2a; border: none; cursor: pointer; }
+    .au-pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+        z-index: 999; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: rgba(240,242,220,0.98); border: 1px solid rgba(122,140,90,0.25);
+        border-radius: 16px; padding: 24px; width: 100%; max-width: 420px;
+        box-shadow: 0 8px 40px rgba(90,110,60,0.2); }
+    .modal-title { font-size: 14px; font-weight: 700; color: #3b4a2a; margin-bottom: 14px; }
+    .modal textarea { width: 100%; background: rgba(255,255,255,0.7);
+        border: 1px solid rgba(122,140,90,0.3); border-radius: 9px;
+        padding: 8px 12px; font-size: 12px; color: #3b4a2a; outline: none;
+        font-family: 'Plus Jakarta Sans', sans-serif; resize: vertical; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-cancel { padding: 7px 14px; border-radius: 8px; background: transparent;
+        border: 1px solid rgba(122,140,90,0.35); color: #5a6a3a; font-size: 12px;
+        font-weight: 600; cursor: pointer; }
+    .btn-confirm-approve { padding: 7px 16px; border-radius: 8px;
+        background: linear-gradient(135deg, #7a8c5a, #5a6a3a);
+        border: none; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-confirm-reject { padding: 7px 16px; border-radius: 8px;
+        background: linear-gradient(135deg, #c05050, #a03030);
+        border: none; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+</style>
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14">
+    <div class="au-bg"></div>
+    <div class="au-grid-bg"></div>
+
+    <div style="position:relative;z-index:5;padding:24px 28px 32px;">
+
+        <h1 class="au-page-title">Certificate Requests</h1>
+        <p class="au-page-sub">Review and manage resident certificate requests.</p>
+
+        <div class="au-card">
+            <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+                <input type="text" id="searchInput" class="au-search"
+                    placeholder="Search resident or type..."/>
+                <select id="statusFilter" class="au-filter">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Resident</th>
+                            <th>Certificate Type</th>
+                            <th>Purpose</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="certTableBody">
+                        <tr><td colspan="8" style="text-align:center;padding:24px;color:#7a8c5a;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;">
+                <button class="au-pg-btn" id="prevBtn" disabled>← Prev</button>
+                <span style="font-size:12px;font-weight:600;color:#5a6a3a;" id="pageInfo">Page 1</span>
+                <button class="au-pg-btn" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- APPROVE MODAL -->
+<div class="modal-overlay" id="approveModal">
+    <div class="modal">
+        <p class="modal-title">✅ Approve Certificate Request</p>
+        <p style="font-size:12px;color:#6b7a4a;margin-bottom:10px;">Add a remark (optional):</p>
+        <textarea id="approveRemarks" rows="3"
+            placeholder="e.g. Your certificate is ready for pickup."></textarea>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+            <button class="btn-confirm-approve" onclick="submitApprove()">Approve</button>
+        </div>
+    </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal">
+        <p class="modal-title">❌ Reject Certificate Request</p>
+        <p style="font-size:12px;color:#6b7a4a;margin-bottom:10px;">Reason for rejection:</p>
+        <textarea id="rejectRemarks" rows="3"
+            placeholder="e.g. Incomplete requirements."></textarea>
+        <div class="modal-foot">
+            <button class="btn-cancel" onclick="closeModals()">Cancel</button>
+            <button class="btn-confirm-reject" onclick="submitReject()">Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage   = 1;
+    let searchQuery   = '';
+    let statusQuery   = '';
+    let activeId      = null;
+
+    function statusBadge(s) {
+        if (s === 'Pending')  return `<span class="badge badge-pending">${s}</span>`;
+        if (s === 'Approved') return `<span class="badge badge-approved">${s}</span>`;
+        return `<span class="badge badge-rejected">${s}</span>`;
+    }
+
+    function fetchCerts(page = 1) {
+        fetch(`/admin/certificates/api?page=${page}&search=${searchQuery}&status=${statusQuery}`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('certTableBody');
+                tbody.innerHTML = '';
+
+                if (data.requests.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#7a8c5a;">No requests found.</td></tr>`;
+                    return;
+                }
+
+                data.requests.forEach((r, index) => {
+                    const isPending = r.status === 'Pending';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${(page - 1) * 10 + index + 1}</td>
+                            <td style="font-weight:600;">${r.resident}</td>
+                            <td>${r.certificate_type}</td>
+                            <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.purpose}</td>
+                            <td>${r.created_at}</td>
+                            <td>${statusBadge(r.status)}</td>
+                            <td style="color:#6b7a4a;">${r.remarks}</td>
+                            <td style="display:flex;gap:6px;">
+                                ${isPending ? `
+                                <button class="btn-approve" onclick="openApprove(${r.request_id})">Approve</button>
+                                <button class="btn-reject"  onclick="openReject(${r.request_id})">Reject</button>
+                                ` : '—'}
+                            </td>
+                        </tr>`;
+                });
+
+                currentPage = data.page;
+                document.getElementById('pageInfo').textContent = `Page ${currentPage}`;
+                document.getElementById('prevBtn').disabled = currentPage <= 1;
+                document.getElementById('nextBtn').disabled = !data.has_next;
+            });
+    }
+
+    function openApprove(id) {
+        activeId = id;
+        document.getElementById('approveModal').classList.add('active');
+    }
+
+    function openReject(id) {
+        activeId = id;
+        document.getElementById('rejectModal').classList.add('active');
+    }
+
+    function closeModals() {
+        document.getElementById('approveModal').classList.remove('active');
+        document.getElementById('rejectModal').classList.remove('active');
+        activeId = null;
+    }
+
+    function submitApprove() {
+        const remarks = document.getElementById('approveRemarks').value;
+        const form    = document.createElement('form');
+        form.method   = 'POST';
+        form.action   = `/admin/certificates/approve/${activeId}`;
+        form.innerHTML = `
+            <input name="csrfmiddlewaretoken" value="${getCookie('csrftoken')}"/>
+            <input name="remarks" value="${remarks}"/>`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    function submitReject() {
+        const remarks = document.getElementById('rejectRemarks').value;
+        const form    = document.createElement('form');
+        form.method   = 'POST';
+        form.action   = `/admin/certificates/reject/${activeId}`;
+        form.innerHTML = `
+            <input name="csrfmiddlewaretoken" value="${getCookie('csrftoken')}"/>
+            <input name="remarks" value="${remarks}"/>`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    function getCookie(name) {
+        let value = `; ${document.cookie}`;
+        let parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            searchQuery = this.value;
+            currentPage = 1;
+            fetchCerts(1);
+        }, 400);
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', function () {
+        statusQuery = this.value;
+        currentPage = 1;
+        fetchCerts(1);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => fetchCerts(currentPage - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => fetchCerts(currentPage + 1));
+
+    fetchCerts(1);
+</script>
+{% endblock %}
